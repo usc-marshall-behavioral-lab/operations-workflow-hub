@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBRL — Operations & Workflow Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cardinal: #990000;
+  --cardinal-dark: #6B0000;
+  --cardinal-deep: #4A0000;
+  --gold: #FFCC00;
+  --gold-muted: #C6A700;
+  --cream: #FFF8E7;
+  --warm-white: #FDFBF7;
+  --slate: #2C2C2C;
+  --mid-grey: #6B6B6B;
+  --light-grey: #E8E4DE;
+  --accent-teal: #1A6B5A;
+  --accent-blue: #1A4B7A;
+  --accent-plum: #5A1A5A;
+  --accent-amber: #A85D00;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--warm-white);
+  color: var(--slate);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hero {
+  background: linear-gradient(135deg, var(--cardinal-deep) 0%, var(--cardinal) 40%, var(--cardinal-dark) 100%);
+  color: white;
+  padding: 80px 40px 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,204,0,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-muted), var(--gold));
+}
+
+.hero-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  backdrop-filter: blur(10px);
+}
+
+.hero-badge::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.3); }
+}
+
+.hero h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 400;
+  line-height: 1.15;
+  margin-bottom: 16px;
+  letter-spacing: -0.5px;
+}
+
+.hero h1 em { color: var(--gold); font-style: italic; }
+
+.hero-sub {
+  font-size: 17px;
+  font-weight: 300;
+  color: rgba(255,255,255,0.75);
+  max-width: 600px;
+}
+
+.nav-bar {
+  position: sticky;
+  top: 40px;
+  z-index: 100;
+  background: rgba(253,251,247,0.95);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--light-grey);
+  padding: 0 40px;
+}
+
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  gap: 0;
+}
+
+.nav-item {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.nav-btn {
+  padding: 16px 22px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mid-grey);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  border-bottom: 2.5px solid transparent;
+}
+
+.nav-btn:hover {
+  color: var(--cardinal);
+  background: rgba(153,0,0,0.03);
+}
+
+.nav-item.active > .nav-btn {
+  color: var(--cardinal);
+  border-bottom-color: var(--cardinal);
+}
+
+.nav-chevron {
+  font-size: 10px;
+  margin-left: 4px;
+  display: inline-block;
+  transition: transform 0.2s;
+}
+
+.nav-item.sub-open .nav-chevron {
+  transform: rotate(180deg);
+}
+
+.nav-sub {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: #fff;
+  border: 1px solid var(--light-grey);
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  min-width: 220px;
+  z-index: 200;
+  padding: 6px 0;
+}
+
+.nav-item.sub-open .nav-sub {
+  display: block;
+}
+
+.nav-sub-item {
+  display: block;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mid-grey);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-sub-item:hover {
+  background: rgba(153,0,0,0.05);
+  color: var(--slate);
+}
+
+.nav-sub-item.sub-active {
+  color: var(--cardinal);
+  font-weight: 700;
+  background: rgba(153,0,0,0.04);
+}
+
+.content-area {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.section {
+  display: none;
+  padding: 48px 0 80px;
+  animation: fadeUp 0.4s ease;
+}
+
+.section.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.section-header { margin-bottom: 40px; }
+
+.section-header h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--cardinal-dark);
+  margin-bottom: 8px;
+}
+
+.section-header p {
+  font-size: 15px;
+  color: var(--mid-grey);
+  max-width: 640px;
+}
+
+.flow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 24px;
+  margin-bottom: 48px;
+}
+
+.flow-card {
+  background: white;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--light-grey);
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.flow-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.flow-card-header {
+  padding: 24px 28px 20px;
+  border-bottom: 1px solid var(--light-grey);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.flow-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.flow-icon.cardinal { background: rgba(153,0,0,0.08); color: var(--cardinal); }
+.flow-icon.teal { background: rgba(26,107,90,0.08); color: var(--accent-teal); }
+.flow-icon.blue { background: rgba(26,75,122,0.08); color: var(--accent-blue); }
+.flow-icon.plum { background: rgba(90,26,90,0.08); color: var(--accent-plum); }
+.flow-icon.amber { background: rgba(168,93,0,0.08); color: var(--accent-amber); }
+.flow-icon.gold { background: rgba(255,204,0,0.12); color: var(--gold-muted); }
+
+.flow-card-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--slate);
+  margin-bottom: 2px;
+}
+
+.flow-card-header .tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-top: 4px;
+}
+
+.tag.continuous { background: rgba(26,107,90,0.1); color: var(--accent-teal); }
+.tag.daily { background: rgba(153,0,0,0.08); color: var(--cardinal); }
+.tag.weekly { background: rgba(26,75,122,0.1); color: var(--accent-blue); }
+.tag.as-needed { background: rgba(168,93,0,0.1); color: var(--accent-amber); }
+.tag.strategic { background: rgba(90,26,90,0.1); color: var(--accent-plum); }
+
+.flow-card-body { padding: 20px 28px 24px; }
+
+.flow-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.flow-step {
+  display: flex;
+  gap: 14px;
+  position: relative;
+}
+
+.flow-step:not(:last-child) { padding-bottom: 16px; }
+
+.step-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 24px;
+}
+
+.step-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--light-grey);
+  border: 2px solid var(--light-grey);
+  flex-shrink: 0;
+  margin-top: 5px;
+  z-index: 1;
+}
+
+.step-dot.cardinal { background: var(--cardinal); border-color: var(--cardinal); }
+.step-dot.teal { background: var(--accent-teal); border-color: var(--accent-teal); }
+.step-dot.blue { background: var(--accent-blue); border-color: var(--accent-blue); }
+.step-dot.plum { background: var(--accent-plum); border-color: var(--accent-plum); }
+.step-dot.amber { background: var(--accent-amber); border-color: var(--accent-amber); }
+.step-dot.gold { background: var(--gold-muted); border-color: var(--gold-muted); }
+.step-dot.hollow { background: white; }
+
+.step-connector {
+  width: 2px;
+  flex: 1;
+  background: var(--light-grey);
+  margin-top: 4px;
+}
+
+.step-content { flex: 1; min-width: 0; }
+
+.step-content p {
+  font-size: 13.5px;
+  color: var(--slate);
+  line-height: 1.5;
+}
+
+.step-content .step-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--mid-grey);
+  margin-top: 2px;
+}
+
+.step-content .emphasis {
+  font-weight: 600;
+  color: var(--cardinal);
+}
+
+.h-flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 32px 0;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.h-flow-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 140px;
+  flex: 1;
+  position: relative;
+}
+
+.h-flow-node:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: -16px;
+  top: 28px;
+  width: 32px;
+  height: 2px;
+  background: var(--light-grey);
+}
+
+.h-flow-node:not(:last-child)::before {
+  content: '\2192';
+  position: absolute;
+  right: -22px;
+  top: 18px;
+  font-size: 16px;
+  color: var(--mid-grey);
+  z-index: 1;
+}
+
+.h-node-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 10px;
+  border: 2px solid;
+}
+
+.h-node-icon.cardinal { background: rgba(153,0,0,0.06); border-color: rgba(153,0,0,0.2); color: var(--cardinal); }
+.h-node-icon.teal { background: rgba(26,107,90,0.06); border-color: rgba(26,107,90,0.2); color: var(--accent-teal); }
+.h-node-icon.blue { background: rgba(26,75,122,0.06); border-color: rgba(26,75,122,0.2); color: var(--accent-blue); }
+.h-node-icon.plum { background: rgba(90,26,90,0.06); border-color: rgba(90,26,90,0.2); color: var(--accent-plum); }
+.h-node-icon.amber { background: rgba(168,93,0,0.06); border-color: rgba(168,93,0,0.2); color: var(--accent-amber); }
+.h-node-icon.gold { background: rgba(255,204,0,0.08); border-color: rgba(198,167,0,0.3); color: var(--gold-muted); }
+
+.h-node-label {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  color: var(--slate);
+}
+
+.h-node-sub {
+  font-size: 11px;
+  color: var(--mid-grey);
+  max-width: 120px;
+}
+
+.matrix {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--light-grey);
+  margin: 24px 0;
+  font-size: 13.5px;
+}
+
+.matrix thead {
+  background: var(--cardinal-deep);
+  color: white;
+}
+
+.matrix th {
+  padding: 14px 20px;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.matrix td {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--light-grey);
+  vertical-align: top;
+}
+
+.matrix tr:last-child td { border-bottom: none; }
+.matrix tbody tr:nth-child(even) { background: rgba(0,0,0,0.015); }
+.matrix tbody tr:hover { background: rgba(153,0,0,0.03); }
+
+.priority-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 100px;
+}
+
+.priority-badge.immediate { background: #FEE2E2; color: #991B1B; }
+.priority-badge.same-day { background: #FEF3C7; color: #92400E; }
+.priority-badge.standard { background: #E0F2FE; color: #075985; }
+.priority-badge.weekly { background: #F0FDF4; color: #166534; }
+
+.platform-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.platform-pill {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  background: white;
+  border: 1px solid var(--light-grey);
+  border-radius: var(--radius);
+  transition: all 0.2s ease;
+}
+
+.platform-pill:hover {
+  box-shadow: var(--shadow-md);
+  border-color: rgba(153,0,0,0.15);
+}
+
+.platform-pill .p-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.platform-pill .p-name { font-size: 13px; font-weight: 600; color: var(--slate); }
+.platform-pill .p-use { font-size: 11px; color: var(--mid-grey); }
+
+.swimlane-container {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 0;
+  margin: 32px 0;
+  border: 1px solid var(--light-grey);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.swimlane-label {
+  padding: 24px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-right: 1px solid var(--light-grey);
+}
+
+.swimlane-label .role-name { font-size: 14px; color: var(--slate); }
+.swimlane-label .role-sub { font-size: 11px; color: var(--mid-grey); font-weight: 400; }
+
+.swimlane-content {
+  padding: 20px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.swimlane-row:not(:last-child) { border-bottom: 1px solid var(--light-grey); }
+
+.task-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid;
+}
+
+.task-chip.cardinal { background: rgba(153,0,0,0.05); border-color: rgba(153,0,0,0.15); color: var(--cardinal); }
+.task-chip.teal { background: rgba(26,107,90,0.05); border-color: rgba(26,107,90,0.15); color: var(--accent-teal); }
+.task-chip.blue { background: rgba(26,75,122,0.05); border-color: rgba(26,75,122,0.15); color: var(--accent-blue); }
+.task-chip.plum { background: rgba(90,26,90,0.05); border-color: rgba(90,26,90,0.15); color: var(--accent-plum); }
+.task-chip.amber { background: rgba(168,93,0,0.05); border-color: rgba(168,93,0,0.15); color: var(--accent-amber); }
+
+.callout {
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  margin: 24px 0;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.callout.info { background: rgba(26,75,122,0.05); border-left: 3px solid var(--accent-blue); }
+.callout.warning { background: rgba(153,0,0,0.04); border-left: 3px solid var(--cardinal); }
+.callout.success { background: rgba(26,107,90,0.05); border-left: 3px solid var(--accent-teal); }
+
+.callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.callout-text { font-size: 13.5px; line-height: 1.6; }
+.callout-text strong { font-weight: 600; }
+
+.shift-timeline { position: relative; margin: 32px 0; }
+
+.shift-block {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 24px;
+  margin-bottom: 0;
+  position: relative;
+}
+
+.shift-block:not(:last-child) { padding-bottom: 32px; }
+
+.shift-block:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 50px;
+  top: 30px;
+  bottom: 0;
+  width: 2px;
+  background: var(--light-grey);
+}
+
+.shift-time { text-align: center; padding-top: 4px; }
+
+.shift-time .time-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cardinal);
+}
+
+.shift-time .time-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cardinal);
+  margin: 8px auto 0;
+  box-shadow: 0 0 0 4px rgba(153,0,0,0.1);
+}
+
+.shift-detail {
+  background: white;
+  border: 1px solid var(--light-grey);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.shift-detail h4 { font-size: 15px; font-weight: 600; color: var(--slate); margin-bottom: 10px; }
+
+.shift-detail ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+
+.shift-detail li {
+  font-size: 13px;
+  color: var(--mid-grey);
+  padding-left: 18px;
+  position: relative;
+}
+
+.shift-detail li::before {
+  content: '\25B8';
+  position: absolute;
+  left: 0;
+  color: var(--cardinal);
+  font-weight: 700;
+}
+
+.wide-flow {
+  background: white;
+  border: 1px solid var(--light-grey);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  margin: 32px 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.wide-flow h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--cardinal-dark);
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.channel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+  margin: 24px 0;
+}
+
+.channel-card {
+  background: white;
+  border: 1px solid var(--light-grey);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.channel-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.channel-card.email::before { background: var(--cardinal); }
+.channel-card.slack::before { background: var(--accent-teal); }
+.channel-card.teams::before { background: var(--accent-blue); }
+.channel-card.sona::before { background: var(--accent-plum); }
+.channel-card.phone::before { background: var(--accent-amber); }
+
+.channel-card h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+
+.channel-card .ch-desc { font-size: 12px; color: var(--mid-grey); margin-bottom: 14px; }
+
+.channel-card .ch-accounts { display: flex; flex-direction: column; gap: 6px; }
+
+.ch-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--mid-grey);
+  padding: 6px 10px;
+  background: rgba(0,0,0,0.02);
+  border-radius: 6px;
+}
+
+.ch-account .ch-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+.footer {
+  background: var(--slate);
+  color: rgba(255,255,255,0.5);
+  padding: 32px 40px;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 60px;
+}
+
+.footer strong { color: rgba(255,255,255,0.8); }
+
+/* ── INTERACTIVE CHECKLISTS ── */
+.checklist-section {
+  background: white;
+  border: 1px solid var(--light-grey);
+  border-radius: var(--radius-lg);
+  margin-bottom: 24px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.checklist-header {
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--light-grey);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s;
+}
+
+.checklist-header:hover { background: rgba(0,0,0,0.015); }
+
+.checklist-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.checklist-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--slate);
+}
+
+.checklist-header .ch-tag {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 100px;
+}
+
+.ch-tag.start { background: rgba(153,0,0,0.08); color: var(--cardinal); }
+.ch-tag.ongoing { background: rgba(26,107,90,0.1); color: var(--accent-teal); }
+.ch-tag.admin { background: rgba(26,75,122,0.1); color: var(--accent-blue); }
+.ch-tag.end { background: rgba(168,93,0,0.1); color: var(--accent-amber); }
+.ch-tag.mon { background: rgba(90,26,90,0.1); color: var(--accent-plum); }
+.ch-tag.fri { background: rgba(26,75,122,0.1); color: var(--accent-blue); }
+
+.checklist-counter {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mid-grey);
+  background: rgba(0,0,0,0.04);
+  padding: 4px 12px;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+
+.checklist-counter.complete { background: rgba(26,107,90,0.1); color: var(--accent-teal); }
+
+.checklist-chevron {
+  font-size: 14px;
+  color: var(--mid-grey);
+  transition: transform 0.25s ease;
+  margin-left: 12px;
+}
+
+.checklist-section.open .checklist-chevron { transform: rotate(180deg); }
+
+.checklist-body {
+  display: none;
+  padding: 0 28px 24px;
+}
+
+.checklist-section.open .checklist-body { display: block; }
+
+.cl-group-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--cardinal);
+  margin-top: 20px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(153,0,0,0.1);
+}
+
+.cl-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+  transition: opacity 0.2s;
+}
+
+.cl-item:last-child { border-bottom: none; }
+
+.cl-item input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--light-grey);
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: all 0.15s ease;
+  position: relative;
+}
+
+.cl-item input[type="checkbox"]:hover { border-color: var(--cardinal); }
+
+.cl-item input[type="checkbox"]:checked {
+  background: var(--cardinal);
+  border-color: var(--cardinal);
+}
+
+.cl-item input[type="checkbox"]:checked::after {
+  content: '\2713';
+  position: absolute;
+  top: -1px;
+  left: 2px;
+  font-size: 13px;
+  color: white;
+  font-weight: 700;
+}
+
+.cl-item.checked .cl-text { text-decoration: line-through; color: var(--mid-grey); opacity: 0.6; }
+
+.cl-text {
+  font-size: 13.5px;
+  color: var(--slate);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.cl-text strong { font-weight: 600; }
+.cl-text .cl-critical { color: var(--cardinal); font-weight: 600; }
+.cl-text .cl-note { font-size: 11px; color: var(--mid-grey); display: block; margin-top: 2px; }
+
+.cl-fill {
+  display: inline-block;
+  min-width: 60px;
+  border-bottom: 1px dashed var(--mid-grey);
+  padding: 0 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent-blue);
+}
+
+.checklist-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mid-grey);
+  background: rgba(0,0,0,0.03);
+  border: 1px solid var(--light-grey);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.checklist-reset:hover { background: rgba(153,0,0,0.05); color: var(--cardinal); border-color: rgba(153,0,0,0.15); }
+
+/* ── QUICK REFERENCE ── */
+.qr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  margin: 24px 0;
+}
+
+.qr-card {
+  background: white;
+  border: 1px solid var(--light-grey);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.qr-card h4 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--cardinal);
+  color: var(--cardinal-dark);
+}
+
+.qr-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 6px 0;
+  font-size: 13px;
+  border-bottom: 1px dotted rgba(0,0,0,0.08);
+}
+
+.qr-row:last-child { border-bottom: none; }
+
+.qr-label { color: var(--mid-grey); }
+.qr-value { font-weight: 600; color: var(--slate); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+@media (max-width: 768px) {
+  .hero { padding: 48px 20px 40px; }
+  .nav-bar { padding: 0 12px; }
+  .nav-inner { flex-wrap: wrap; }
+  .nav-btn { padding: 12px 14px; font-size: 12px; }
+  .nav-sub { position: fixed; left: 12px; right: 12px; min-width: auto; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+  .content-area { padding: 0 20px; }
+  .flow-grid { grid-template-columns: 1fr; }
+  .swimlane-container { grid-template-columns: 1fr; }
+  .swimlane-label { border-right: none; border-bottom: 1px solid var(--light-grey); padding: 14px 20px; }
+  .shift-block { grid-template-columns: 60px 1fr; gap: 16px; }
+  .h-flow { flex-direction: column; align-items: center; }
+  .h-flow-node:not(:last-child)::after, .h-flow-node:not(:last-child)::before { display: none; }
+}
+
+/* ── Home Section ── */
+.home-block { margin-bottom: 48px; }
+.home-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--cardinal);
+  margin-bottom: 14px;
+}
+.home-desc {
+  font-size: 14px;
+  color: var(--mid-grey);
+  line-height: 1.75;
+  max-width: 680px;
+}
+
+/* Usage cards */
+.home-usage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.home-usage-card {
+  background: #fff;
+  border: 1px solid var(--light-grey);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.home-usage-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px;
+  color: var(--light-grey);
+  margin-bottom: 10px;
+  line-height: 1;
+}
+.home-usage-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.home-usage-card p { font-size: 12px; color: var(--mid-grey); line-height: 1.65; }
+
+/* Tab overview cards */
+.home-tabs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+.home-tab-card {
+  background: #fff;
+  border: 1px solid var(--light-grey);
+  border-radius: var(--radius);
+  padding: 20px 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+.home-tab-card:hover {
+  border-color: var(--cardinal);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.home-tab-icon { font-size: 20px; margin-bottom: 10px; }
+.home-tab-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.home-tab-card p { font-size: 11px; color: var(--mid-grey); line-height: 1.6; }
+
+/* Companion guide cards */
+.home-companion-grid { display: flex; flex-direction: column; gap: 14px; }
+.home-companion-card {
+  display: grid;
+  grid-template-columns: 48px 1fr 24px;
+  align-items: center;
+  gap: 20px;
+  background: #fff;
+  border: 1px solid var(--light-grey);
+  border-radius: var(--radius);
+  padding: 24px;
+  text-decoration: none;
+  color: var(--slate);
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+.home-companion-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  transition: width 0.3s ease;
+}
+.home-companion-card.blue::before { background: var(--accent-blue); }
+.home-companion-card.green::before { background: var(--accent-teal); }
+.home-companion-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: transparent; }
+.home-companion-card:hover::before { width: 6px; }
+.home-companion-icon { font-size: 22px; }
+.home-companion-body h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.home-companion-body p { font-size: 12px; color: var(--mid-grey); line-height: 1.6; }
+.home-companion-arrow { font-size: 18px; color: var(--light-grey); transition: all 0.2s ease; }
+.home-companion-card:hover .home-companion-arrow { color: var(--cardinal); transform: translateX(4px); }
+
+/* Audience cards */
+.home-audience-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+.home-audience-card {
+  background: #fff;
+  border: 1px solid var(--light-grey);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.home-audience-icon { font-size: 20px; margin-bottom: 10px; }
+.home-audience-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.home-audience-card p { font-size: 11px; color: var(--mid-grey); line-height: 1.6; }
+
+/* Governance callout */
+.home-governance {
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #fef9e7, #fdf6db);
+  border: 1px solid #f0e2a0;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.home-governance-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.home-governance-text { font-size: 13px; line-height: 1.65; }
+
+/* Global Site Navigation */
+.global-nav {
+  background: #1a1a2e;
+  border-bottom: 2px solid #990000;
+  padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+}
+.global-nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 40px;
+}
+.global-nav-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: rgba(255,255,255,0.5);
+}
+.global-nav-links {
+  display: flex;
+  gap: 0;
+  height: 100%;
+}
+.global-nav-link {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.7);
+  text-decoration: none;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
+  margin-bottom: -2px;
+}
+.global-nav-link:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.05);
+}
+.global-nav-link.active {
+  color: #fff;
+  font-weight: 600;
+  border-bottom-color: #FFCC00;
+}
+.global-nav-link.back-link {
+  color: rgba(255,255,255,0.5);
+  font-size: 11px;
+  padding-left: 0;
+  margin-right: 8px;
+}
+.global-nav-link.back-link:hover {
+  color: #FFCC00;
+}
+@media (max-width: 768px) {
+  .global-nav-inner { flex-direction: column; height: auto; padding: 8px 16px; gap: 4px; }
+  .global-nav-label { display: none; }
+  .global-nav-links { width: 100%; justify-content: center; }
+  .global-nav-link { font-size: 11px; padding: 6px 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Global Site Navigation -->
+<div class="global-nav">
+  <div class="global-nav-inner">
+    <div class="global-nav-label">MBRL Operations</div>
+    <div class="global-nav-links">
+      <a href="https://usc-marshall-behavioral-lab.github.io/operations-workflow-hub" class="global-nav-link active">Workflow Hub</a>
+      <a href="https://usc-marshall-behavioral-lab.github.io/m365-ecosystem-guide" class="global-nav-link">M365 Ecosystem Guide</a>
+      <a href="https://usc-marshall-behavioral-lab.github.io/file-placement-map/" class="global-nav-link">File Placement Map</a>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Marshall Behavioral Research Lab</div>
+    <h1>Operations &amp; <em>Workflow</em> Hub</h1>
+    <p class="hero-sub">A visual guide to how MBRL manages communications, documents, daily operations, and research workflows across 164 researchers and 11 departments.</p>
+  </div>
+</header>
+
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <div class="nav-item active" data-tab="home">
+      <div class="nav-btn">Home</div>
+    </div>
+    <div class="nav-item has-sub">
+      <div class="nav-btn">Workflows <span class="nav-chevron">▾</span></div>
+      <div class="nav-sub">
+        <a class="nav-sub-item" data-tab="comms">Communications</a>
+        <a class="nav-sub-item" data-tab="study">Study Lifecycle</a>
+        <a class="nav-sub-item" data-tab="daily">Daily Operations</a>
+        <a class="nav-sub-item" data-tab="docs">Documents &amp; Archiving</a>
+      </div>
+    </div>
+    <div class="nav-item has-sub">
+      <div class="nav-btn">Team &amp; Oversight <span class="nav-chevron">▾</span></div>
+      <div class="nav-sub">
+        <a class="nav-sub-item" data-tab="team">Team &amp; Roles</a>
+        <a class="nav-sub-item" data-tab="escalation">Escalation &amp; Triage</a>
+      </div>
+    </div>
+    <div class="nav-item has-sub">
+      <div class="nav-btn">Reference <span class="nav-chevron">▾</span></div>
+      <div class="nav-sub">
+        <a class="nav-sub-item" data-tab="checklists">Checklists</a>
+        <a class="nav-sub-item" data-tab="quickref">Quick Reference</a>
+        <a class="nav-sub-item" data-tab="platforms">Platforms &amp; Tools</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="content-area">
+
+  <!-- HOME -->
+  <section class="section active" id="home">
+    <div class="section-header">
+      <h2>Operations &amp; Workflow Hub</h2>
+      <p>The central reference for how MBRL operates — workflows, platform architecture, and file governance for a lab supporting 164 researchers across 11 departments.</p>
+    </div>
+
+    <!-- What This Is -->
+    <div class="home-block">
+      <div class="home-label">About This Site</div>
+      <p class="home-desc">This site contains the operational documentation for the Marshall Behavioral Research Lab. It is organized into workflow sections — accessible through the tabs above — plus two companion reference guides covering platform architecture and file governance. These documents are maintained by the Lab Manager and published to SharePoint as the single source of truth for all operations-level reference material.</p>
+    </div>
+
+    <!-- Quick Start -->
+    <div class="home-block">
+      <div class="home-label">How to Use This Site</div>
+      <div class="home-usage-grid">
+        <div class="home-usage-card">
+          <div class="home-usage-num">01</div>
+          <h4>Start with the Question</h4>
+          <p>"How do I handle this process?" → use the tabs above. "Which platform do I use?" → M365 Ecosystem Guide. "Where does this file go?" → File Placement Map.</p>
+        </div>
+        <div class="home-usage-card">
+          <div class="home-usage-num">02</div>
+          <h4>Use the Navigation</h4>
+          <p>Each tab covers a major operational area — Communications, Study Lifecycle, Daily Operations, and so on. The global bar at the top links to the two companion guides.</p>
+        </div>
+        <div class="home-usage-card">
+          <div class="home-usage-num">03</div>
+          <h4>Follow the Cross-Links</h4>
+          <p>The documents reference each other at natural handoff points. When a workflow describes where a document is stored, it links to the File Map. Platform questions link to the M365 Guide.</p>
+        </div>
+        <div class="home-usage-card">
+          <div class="home-usage-num">04</div>
+          <h4>New Staff: Begin at Checklists</h4>
+          <p>New research assistants and staff should start with the Checklists tab and the onboarding materials on SharePoint. These guides serve as ongoing reference once orientation is complete.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs Overview -->
+    <div class="home-block">
+      <div class="home-label">What Is in Each Tab</div>
+      <div class="home-tabs-grid">
+        <div class="home-tab-card" onclick="switchTab('comms')">
+          <div class="home-tab-icon">📧</div>
+          <h4>Communications</h4>
+          <p>Email accounts, Slack channels, Teams, phone/voicemail routing, response SLAs, and escalation procedures.</p>
+        </div>
+        <div class="home-tab-card" onclick="switchTab('study')">
+          <div class="home-tab-icon">🔬</div>
+          <h4>Study Lifecycle</h4>
+          <p>End-to-end study process from faculty intake through session execution, SONA management, and compensation.</p>
+        </div>
+        <div class="home-tab-card" onclick="switchTab('daily')">
+          <div class="home-tab-icon">📋</div>
+          <h4>Daily Operations</h4>
+          <p>Shift structure, room management, participant flow, equipment procedures, and daily reporting.</p>
+        </div>
+        <div class="home-tab-card" onclick="switchTab('docs')">
+          <div class="home-tab-icon">📂</div>
+          <h4>Documents &amp; Archiving</h4>
+          <p>SharePoint knowledge base structure, document lifecycle, version control, and archival procedures.</p>
+        </div>
+        <div class="home-tab-card" onclick="switchTab('team')">
+          <div class="home-tab-icon">👥</div>
+          <h4>Team &amp; Roles</h4>
+          <p>Staff positions, responsibility matrix, RA assignments, skills catalog, and semester transitions.</p>
+        </div>
+        <div class="home-tab-card" onclick="switchTab('escalation')">
+          <div class="home-tab-icon">🚨</div>
+          <h4>Escalation &amp; Triage</h4>
+          <p>Decision trees for urgent situations, incident response, faculty escalation paths, and after-hours procedures.</p>
+        </div>
+        <div class="home-tab-card" onclick="switchTab('checklists')">
+          <div class="home-tab-icon">✅</div>
+          <h4>Checklists</h4>
+          <p>Interactive checklists for shift start, communications, SONA processing, study sessions, and shift close.</p>
+        </div>
+        <div class="home-tab-card" onclick="switchTab('quickref')">
+          <div class="home-tab-icon">⚡</div>
+          <h4>Quick Reference</h4>
+          <p>Consolidated contacts, email accounts, SONA systems, room inventory, and Slack channels at a glance.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Companion Guides -->
+    <div class="home-block">
+      <div class="home-label">Companion Reference Guides</div>
+      <p class="home-desc" style="margin-bottom:20px;">These two guides provide detailed reference for platform architecture and file organization. They are separate documents accessible from the global navigation bar at the top of every page.</p>
+      <div class="home-companion-grid">
+        <a href="https://usc-marshall-behavioral-lab.github.io/m365-ecosystem-guide" class="home-companion-card blue">
+          <div class="home-companion-icon">⚙️</div>
+          <div class="home-companion-body">
+            <h4>Microsoft 365 Ecosystem Guide</h4>
+            <p>Platform roles, audience boundaries, permissions structure, workflow integration, and design principles across Teams, Outlook, SharePoint, Planner, OneDrive, Slack, and Zoom.</p>
+          </div>
+          <div class="home-companion-arrow">→</div>
+        </a>
+        <a href="https://usc-marshall-behavioral-lab.github.io/file-placement-map/" class="home-companion-card green">
+          <div class="home-companion-icon">📂</div>
+          <div class="home-companion-body">
+            <h4>File Placement Map</h4>
+            <p>Three-column reference for where every file belongs — OneDrive vs. Teams Files vs. SharePoint — with decision tree, migration paths, and governance rules.</p>
+          </div>
+          <div class="home-companion-arrow">→</div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Audience -->
+    <div class="home-block">
+      <div class="home-label">Who This Is For</div>
+      <div class="home-audience-grid">
+        <div class="home-audience-card">
+          <div class="home-audience-icon">👤</div>
+          <h4>Lab Manager</h4>
+          <p>Strategic reference for platform governance, permission structures, and operational design decisions.</p>
+        </div>
+        <div class="home-audience-card">
+          <div class="home-audience-icon">👥</div>
+          <h4>Professional Staff</h4>
+          <p>Daily reference for workflows, communication routing, file placement, and platform procedures.</p>
+        </div>
+        <div class="home-audience-card">
+          <div class="home-audience-icon">🎓</div>
+          <h4>Research Assistants</h4>
+          <p>Shift-level reference for daily operations, checklists, escalation procedures, and SONA processes.</p>
+        </div>
+        <div class="home-audience-card">
+          <div class="home-audience-icon">🔄</div>
+          <h4>New Hires</h4>
+          <p>Orientation companion — provides context for how the lab operates after initial onboarding is complete.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Governance -->
+    <div class="home-governance">
+      <span class="home-governance-icon">📌</span>
+      <div class="home-governance-text">
+        <strong>Document Governance:</strong> These guides are maintained exclusively by the Lab Manager. Staff members access them as read-only reference material on SharePoint. If you identify an error, outdated procedure, or missing information, notify the Lab Manager via Teams — do not edit the documents directly.
+      </div>
+    </div>
+
+  </section>
+
+  <!-- COMMUNICATIONS -->
+  <section class="section" id="comms">
+    <div class="section-header">
+      <h2>Communication Channels &amp; Routing</h2>
+      <p>The lab manages five email accounts, three course-specific Slack channels, Microsoft Teams, three SONA systems, and phone/voicemail — all monitored continuously throughout each shift.</p>
+    </div>
+
+    <div class="channel-grid">
+      <div class="channel-card email">
+        <h4>&#128231; Email Accounts (5)</h4>
+        <div class="ch-desc">Monitored continuously by shift assistants. Non-student emails forwarded to Lab Manager immediately.</div>
+        <div class="ch-accounts">
+          <div class="ch-account"><span class="ch-dot" style="background:var(--cardinal)"></span>behaviorallab@marshall — General inquiries</div>
+          <div class="ch-account"><span class="ch-dot" style="background:#D97706"></span>mkt.sona@marshall — MKT pool participants</div>
+          <div class="ch-account"><span class="ch-dot" style="background:#7C3AED"></span>mor.sona@marshall — MOR pool participants</div>
+          <div class="ch-account"><span class="ch-dot" style="background:#059669"></span>morres@marshall — MOR research inquiries</div>
+          <div class="ch-account"><span class="ch-dot" style="background:#2563EB"></span>compensated.research@marshall — Paid studies</div>
+        </div>
+      </div>
+
+      <div class="channel-card slack">
+        <h4>&#128172; Slack Channels (3)</h4>
+        <div class="ch-desc">Used for participant communications, study recruitment, and internal RA coordination.</div>
+        <div class="ch-accounts">
+          <div class="ch-account"><span class="ch-dot" style="background:var(--accent-teal)"></span>#buad304-research-participation</div>
+          <div class="ch-account"><span class="ch-dot" style="background:var(--accent-teal)"></span>#buad307-research-participation</div>
+          <div class="ch-account"><span class="ch-dot" style="background:var(--accent-teal)"></span>#buad497-research-participation</div>
+        </div>
+      </div>
+
+      <div class="channel-card teams">
+        <h4>&#129482; Microsoft Teams</h4>
+        <div class="ch-desc">Primary internal communication channel for lab staff, RAs, and Lab Manager.</div>
+        <div class="ch-accounts">
+          <div class="ch-account"><span class="ch-dot" style="background:var(--accent-blue)"></span>Lab Channel — Team coordination</div>
+          <div class="ch-account"><span class="ch-dot" style="background:var(--accent-blue)"></span>Files — Templates, schedules, logs</div>
+          <div class="ch-account"><span class="ch-dot" style="background:var(--accent-blue)"></span>Planner — Task management</div>
+        </div>
+      </div>
+
+      <div class="channel-card sona">
+        <h4>&#128300; SONA Systems (3)</h4>
+        <div class="ch-desc">Subject pool management — study postings, sign-ups, credit allocation, and participant tracking.</div>
+        <div class="ch-accounts">
+          <div class="ch-account"><span class="ch-dot" style="background:var(--accent-plum)"></span>marshall-mkt — Marketing pool</div>
+          <div class="ch-account"><span class="ch-dot" style="background:var(--accent-plum)"></span>marshall-mor — MOR pool</div>
+          <div class="ch-account"><span class="ch-dot" style="background:var(--accent-plum)"></span>marshall-mor-field — Field studies</div>
+        </div>
+      </div>
+
+      <div class="channel-card phone">
+        <h4>&#128222; Phone &amp; Voicemail</h4>
+        <div class="ch-desc">Lab phone monitored during shift hours. Voicemails addressed before shift end.</div>
+        <div class="ch-accounts">
+          <div class="ch-account"><span class="ch-dot" style="background:var(--accent-amber)"></span>Lab main line — participant inquiries</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wide-flow">
+      <h3>Communication Routing Logic</h3>
+      <p style="text-align:center; font-size:13px; color:var(--mid-grey); margin-bottom:28px;">How incoming messages are triaged across the team</p>
+      <div class="h-flow">
+        <div class="h-flow-node">
+          <div class="h-node-icon cardinal">&#128232;</div>
+          <div class="h-node-label">Message Arrives</div>
+          <div class="h-node-sub">Any channel</div>
+        </div>
+        <div class="h-flow-node">
+          <div class="h-node-icon amber">&#128269;</div>
+          <div class="h-node-label">Identify Sender</div>
+          <div class="h-node-sub">Student vs. non-student</div>
+        </div>
+        <div class="h-flow-node">
+          <div class="h-node-icon teal">&#127891;</div>
+          <div class="h-node-label">Student?</div>
+          <div class="h-node-sub">Assistants respond 24/48hr</div>
+        </div>
+        <div class="h-flow-node">
+          <div class="h-node-icon plum">&#128084;</div>
+          <div class="h-node-label">Non-Student?</div>
+          <div class="h-node-sub">Forward to Lab Manager</div>
+        </div>
+        <div class="h-flow-node">
+          <div class="h-node-icon blue">&#9989;</div>
+          <div class="h-node-label">Resolved</div>
+          <div class="h-node-sub">Logged in daily record</div>
+        </div>
+      </div>
+      <div class="callout warning" style="margin-top:20px;">
+        <span class="callout-icon">&#9888;&#65039;</span>
+        <div class="callout-text">
+          <strong>Critical Rule:</strong> All non-student communications (faculty, staff, researchers, external contacts) must be forwarded to the Lab Manager immediately. Assistants do <strong>not</strong> respond to these messages.
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-grid">
+      <div class="flow-card">
+        <div class="flow-card-header">
+          <div class="flow-icon cardinal">&#9201;</div>
+          <div>
+            <h3>Response Time Targets</h3>
+            <span class="tag continuous">SLA standards</span>
+          </div>
+        </div>
+        <div class="flow-card-body">
+          <div class="flow-steps">
+            <div class="flow-step">
+              <div class="step-line"><div class="step-dot cardinal"></div><div class="step-connector"></div></div>
+              <div class="step-content"><p><strong class="emphasis">Immediate</strong> — Emergency/safety issues</p></div>
+            </div>
+            <div class="flow-step">
+              <div class="step-line"><div class="step-dot amber"></div><div class="step-connector"></div></div>
+              <div class="step-content"><p><strong>Same Day</strong> — Time-sensitive study issues</p></div>
+            </div>
+            <div class="flow-step">
+              <div class="step-line"><div class="step-dot blue"></div><div class="step-connector"></div></div>
+              <div class="step-content"><p><strong>24 Hours</strong> — General student inquiries (weekdays)</p></div>
+            </div>
+            <div class="flow-step">
+              <div class="step-line"><div class="step-dot teal"></div></div>
+              <div class="step-content"><p><strong>48 Hours</strong> — Weekend receipt student messages</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-card">
+        <div class="flow-card-header">
+          <div class="flow-icon blue">&#128226;</div>
+          <div>
+            <h3>Promotional Announcements</h3>
+            <span class="tag daily">Daily task</span>
+          </div>
+        </div>
+        <div class="flow-card-body">
+          <div class="flow-steps">
+            <div class="flow-step">
+              <div class="step-line"><div class="step-dot blue"></div><div class="step-connector"></div></div>
+              <div class="step-content"><p>Check session fill rates for today &amp; tomorrow</p></div>
+            </div>
+            <div class="flow-step">
+              <div class="step-line"><div class="step-dot blue"></div><div class="step-connector"></div></div>
+              <div class="step-content"><p>If sessions &lt;50% full, send announcement emails</p></div>
+            </div>
+            <div class="flow-step">
+              <div class="step-line"><div class="step-dot blue"></div><div class="step-connector"></div></div>
+              <div class="step-content"><p>Cross-post to relevant Slack course channels (<strong>#buad304</strong>, <strong>#buad307</strong>, <strong>#buad497</strong>)</p></div>
+            </div>
+            <div class="flow-step">
+              <div class="step-line"><div class="step-dot blue"></div></div>
+              <div class="step-content"><p class="step-label">Compensated &amp; Third-Party pools managed by Lab Manager</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STUDY LIFECYCLE -->
+  <section class="section" id="study">
+    <div class="section-header">
+      <h2>Research Study Lifecycle</h2>
+      <p>From faculty request through data collection to completion — every study passes through a standardized pipeline across our five subject pools.</p>
+    </div>
+    <div class="wide-flow">
+      <h3>Study Pipeline — End to End</h3>
+      <div class="h-flow">
+        <div class="h-flow-node"><div class="h-node-icon cardinal">&#128203;</div><div class="h-node-label">Faculty Request</div><div class="h-node-sub">IRB approval + details</div></div>
+        <div class="h-flow-node"><div class="h-node-icon amber">&#9881;</div><div class="h-node-label">SONA Setup</div><div class="h-node-sub">Study created, RA assigned</div></div>
+        <div class="h-flow-node"><div class="h-node-icon teal">&#128227;</div><div class="h-node-label">Recruitment</div><div class="h-node-sub">Emails, waves, Slack</div></div>
+        <div class="h-flow-node"><div class="h-node-icon blue">&#129514;</div><div class="h-node-label">Data Collection</div><div class="h-node-sub">In-person / online / field</div></div>
+        <div class="h-flow-node"><div class="h-node-icon plum">&#10004;</div><div class="h-node-label">Credit / Pay</div><div class="h-node-sub">SONA or Tremendous</div></div>
+        <div class="h-flow-node"><div class="h-node-icon gold">&#128202;</div><div class="h-node-label">Completion</div><div class="h-node-sub">Study closed, logged</div></div>
+      </div>
+    </div>
+    <div class="flow-grid">
+      <div class="flow-card">
+        <div class="flow-card-header"><div class="flow-icon amber">&#128202;</div><div><h3>Subject Pool Types</h3><span class="tag strategic">5 pools</span></div></div>
+        <div class="flow-card-body">
+          <div class="flow-steps">
+            <div class="flow-step"><div class="step-line"><div class="step-dot cardinal"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>MKT Pool</strong> — Marketing students (BUAD 307). Timeslots by Lab Manager</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot plum"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>MOR Pool</strong> — MOR students (BUAD 304). Timeslots by Admin Lead</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot teal"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>MOR Field Pool</strong> — Field studies (BUAD 497). Pre-screened contacts</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot amber"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Compensated Pool</strong> — Paid participants. Lab Manager only</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot blue"></div></div><div class="step-content"><p><strong>Third-Party Pool</strong> — Prolific, MTurk, Qualtrics panels. Lab Manager only</p></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-card-header"><div class="flow-icon teal">&#128260;</div><div><h3>MOR 3-Day Invite Wave</h3><span class="tag daily">Recurring process</span></div></div>
+        <div class="flow-card-body">
+          <div class="flow-steps">
+            <div class="flow-step"><div class="step-line"><div class="step-dot teal"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Day 1:</strong> Initial invitation email sent</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot teal hollow"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Day 2:</strong> First reminder to non-responders</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot teal hollow"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Day 3:</strong> Final reminder sent</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot teal"></div></div><div class="step-content"><p><strong>Wave Complete:</strong> Notify Lab Manager — additional wave needed?</p></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-card-header"><div class="flow-icon plum">&#9203;</div><div><h3>MKT "Awaiting Action" Flow</h3><span class="tag daily">Daily monitoring</span></div></div>
+        <div class="flow-card-body">
+          <div class="flow-steps">
+            <div class="flow-step"><div class="step-line"><div class="step-dot plum"></div><div class="step-connector"></div></div><div class="step-content"><p>Review "awaiting action" sign-ups in MKT SONA</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot plum hollow"></div><div class="step-connector"></div></div><div class="step-content"><p>Email participants: complete by 11pm or cancellation tomorrow</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot plum"></div></div><div class="step-content"><p>Next morning: cancel incomplete sign-ups</p></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-card-header"><div class="flow-icon blue">&#128269;</div><div><h3>IRB Compliance Check</h3><span class="tag continuous">Continuous</span></div></div>
+        <div class="flow-card-body">
+          <div class="flow-steps">
+            <div class="flow-step"><div class="step-line"><div class="step-dot blue"></div><div class="step-connector"></div></div><div class="step-content"><p>Verify IRB# populated in all active SONA studies</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot blue hollow"></div><div class="step-connector"></div></div><div class="step-content"><p>Compare current participants vs. target quotas</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot blue"></div></div><div class="step-content"><p>Flag studies &gt;50% behind quota to Lab Manager</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DAILY OPERATIONS -->
+  <section class="section" id="daily">
+    <div class="section-header">
+      <h2>Daily Operations Timeline</h2>
+      <p>A typical shift follows a structured cadence — from opening checks through continuous monitoring to end-of-day handoff.</p>
+    </div>
+    <div class="shift-timeline">
+      <div class="shift-block">
+        <div class="shift-time"><div class="time-label">START</div><div class="time-dot"></div></div>
+        <div class="shift-detail">
+          <h4>&#128640; Shift Start — First 15 Minutes</h4>
+          <ul>
+            <li>Coordinate shift transition with overlapping assistant(s)</li>
+            <li>Access Teams — verify Lab channel + Planner board</li>
+            <li>Log into all 3 SONA systems (MKT, MOR, MOR Field)</li>
+            <li>Access all 5 email accounts + verify auto-replies active</li>
+            <li>Access all 3 Slack channels</li>
+            <li>Review calendar for scheduled sessions</li>
+            <li style="color:var(--cardinal); font-weight:600;">Report any system outages to Lab Manager immediately</li>
+          </ul>
+        </div>
+      </div>
+      <div class="shift-block">
+        <div class="shift-time"><div class="time-label">MID</div><div class="time-dot" style="background:var(--accent-teal); box-shadow:0 0 0 4px rgba(26,107,90,0.1);"></div></div>
+        <div class="shift-detail">
+          <h4>&#128260; Continuous Monitoring</h4>
+          <ul>
+            <li>Monitor all 5 email accounts; respond to students, forward non-student</li>
+            <li>Monitor 3 Slack channels and Teams Lab channel</li>
+            <li>Check SONA sign-up levels for today and tomorrow</li>
+            <li>Manage "awaiting action" participants across pools</li>
+            <li>Send promotional announcements for under-filled sessions</li>
+            <li>Track active 3-day MOR invite waves</li>
+            <li>Address phone calls and voicemails</li>
+            <li>Update Planner tasks and complete assigned items</li>
+          </ul>
+        </div>
+      </div>
+      <div class="shift-block">
+        <div class="shift-time"><div class="time-label">DAILY</div><div class="time-dot" style="background:var(--accent-blue); box-shadow:0 0 0 4px rgba(26,75,122,0.1);"></div></div>
+        <div class="shift-detail">
+          <h4>&#128221; Daily Administrative Tasks</h4>
+          <ul>
+            <li><strong>Daily Log Book:</strong> Running/finished/upcoming studies, quota status</li>
+            <li>Notify Lab Manager via Teams that log entry is completed</li>
+            <li><strong>Planner Tasks:</strong> Review new assignments, update completed, clear queue</li>
+            <li>Notify Lab Manager of any overdue items</li>
+          </ul>
+        </div>
+      </div>
+      <div class="shift-block">
+        <div class="shift-time"><div class="time-label">END</div><div class="time-dot" style="background:var(--accent-amber); box-shadow:0 0 0 4px rgba(168,93,0,0.1);"></div></div>
+        <div class="shift-detail">
+          <h4>&#127937; Shift End — Last 10 Minutes</h4>
+          <ul>
+            <li>Verify all email accounts cleared (no pending student emails)</li>
+            <li>Verify all Slack channels cleared</li>
+            <li>All phone/voicemail addressed</li>
+            <li>Document project status and updates in log book</li>
+            <li>Provide handoff notes for next assistant</li>
+            <li style="color:var(--cardinal); font-weight:600;">Goal: 0 outstanding items at shift end</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="callout info">
+      <span class="callout-icon">&#128197;</span>
+      <div class="callout-text">
+        <strong>Weekly Cadence:</strong> Monday — verify timeslots &amp; RA coverage for the week. Friday — log student pool hours in Excel timesheet, submit to Lab Manager, compile weekly study health report by 5pm.
+      </div>
+    </div>
+  </section>
+
+  <!-- DOCUMENTS -->
+  <section class="section" id="docs">
+    <div class="section-header">
+      <h2>Documents &amp; Knowledge Management</h2>
+      <p>All lab documentation is centralized in SharePoint, replacing legacy Dropbox and Google Drive storage. The knowledge base is organized into 11 purpose-driven sections covering procedures, administration, policies, compliance, and reference materials.</p>
+    </div>
+    <div class="wide-flow">
+      <h3>Document Lifecycle</h3>
+      <div class="h-flow">
+        <div class="h-flow-node"><div class="h-node-icon cardinal">&#128221;</div><div class="h-node-label">Create / Draft</div><div class="h-node-sub">Lab Manager or lead</div></div>
+        <div class="h-flow-node"><div class="h-node-icon amber">&#128256;</div><div class="h-node-label">Review</div><div class="h-node-sub">Collaborative in O365</div></div>
+        <div class="h-flow-node"><div class="h-node-icon teal">&#9989;</div><div class="h-node-label">Approve</div><div class="h-node-sub">Lab Manager sign-off</div></div>
+        <div class="h-flow-node"><div class="h-node-icon blue">&#128193;</div><div class="h-node-label">Publish</div><div class="h-node-sub">SharePoint / Teams</div></div>
+        <div class="h-flow-node"><div class="h-node-icon plum">&#128260;</div><div class="h-node-label">Maintain</div><div class="h-node-sub">Living docs updated</div></div>
+      </div>
+    </div>
+    <div class="flow-grid">
+      <div class="flow-card">
+        <div class="flow-card-header"><div class="flow-icon blue">&#128194;</div><div><h3>SharePoint Knowledge Base</h3><span class="tag continuous">Central hub</span></div></div>
+        <div class="flow-card-body">
+          <div class="flow-steps">
+            <div class="flow-step"><div class="step-line"><div class="step-dot blue"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Knowledge Base (11 sections)</strong> — Study procedures, SONA administration, communication protocols, equipment, orientation, policies, compliance, course guides, FAQ, operations documentation, published reports</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot blue"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Templates</strong> — Auto-reply, announcements, wave reminders</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot blue"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Training Materials</strong> — Orientation decks, handouts, slide decks</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot blue"></div></div><div class="step-content"><p><strong>Scheduling Protocols</strong> — RA coverage, session coordination</p></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-card-header"><div class="flow-icon teal">&#128203;</div><div><h3>Teams File Structure</h3><span class="tag continuous">Operational docs</span></div></div>
+        <div class="flow-card-body">
+          <div class="flow-steps">
+            <div class="flow-step"><div class="step-line"><div class="step-dot teal"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Templates</strong> — Auto-reply text at Teams &gt; Files &gt; Templates</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot teal"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Schedules</strong> — RA schedule spreadsheet, coverage tracking</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot teal"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Timesheets</strong> — Weekly student hour logs (Fridays)</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot teal"></div></div><div class="step-content"><p><strong>Log Book</strong> — Daily operational entries for continuity</p></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-card-header"><div class="flow-icon amber">&#128202;</div><div><h3>Reporting &amp; Metrics</h3><span class="tag weekly">Weekly + semester</span></div></div>
+        <div class="flow-card-body">
+          <div class="flow-steps">
+            <div class="flow-step"><div class="step-line"><div class="step-dot amber"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Weekly Health Report</strong> — Quotas, credits, no-shows, enrollment</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot amber"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Budget Tracking</strong> — Workday expenses, compensation logs</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot amber"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>KPI Dashboard</strong> — Research hours, participants, throughput</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot amber"></div></div><div class="step-content"><p><strong>Annual Report</strong> — Year-end performance document</p></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-card-header"><div class="flow-icon cardinal">&#128452;</div><div><h3>Archiving &amp; Retention</h3><span class="tag as-needed">Ongoing</span></div></div>
+        <div class="flow-card-body">
+          <div class="flow-steps">
+            <div class="flow-step"><div class="step-line"><div class="step-dot cardinal"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Legacy Migration</strong> — Dropbox &amp; Drive to SharePoint (done)</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot cardinal"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Student Pool</strong> — Updated each term (add new, archive departing)</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot cardinal"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Study Records</strong> — Tracked in SONA with credit verification</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot cardinal"></div></div><div class="step-content"><p><strong>Impact:</strong> Onboarding reduced ~40% (3hr to &lt;2hr)</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="section" id="team">
+    <div class="section-header">
+      <h2>Team Structure &amp; Role Delineation</h2>
+      <p>Clear ownership ensures strategic decisions stay centralized while day-to-day operations are distributed across the team.</p>
+    </div>
+    <div class="swimlane-container">
+      <div class="swimlane-row" style="display:contents;"><div class="swimlane-label" style="background:rgba(153,0,0,0.04);"><div class="role-name">Lab Manager</div><div class="role-sub"> 40 hrs/wk</div></div><div class="swimlane-content" style="background:rgba(153,0,0,0.02);"><span class="task-chip cardinal">Faculty relations</span><span class="task-chip cardinal">Budget management</span><span class="task-chip cardinal">Strategic planning</span><span class="task-chip cardinal">Non-student comms</span><span class="task-chip cardinal">MKT timeslots</span><span class="task-chip cardinal">Compensated pool</span><span class="task-chip cardinal">Third-party pools</span><span class="task-chip cardinal">RA hiring &amp; training</span><span class="task-chip cardinal">Institutional rep</span><span class="task-chip cardinal">Annual reporting</span></div></div>
+      <div class="swimlane-row" style="display:contents;"><div class="swimlane-label"><div class="role-name">Admin Lead Assistant</div><div class="role-sub"> 20 hrs/wk</div></div><div class="swimlane-content"><span class="task-chip teal">MOR timeslot posting</span><span class="task-chip teal">Subject pool coord</span><span class="task-chip teal">Study scheduling</span><span class="task-chip teal">Email management</span><span class="task-chip teal">Admin workflows</span></div></div>
+      <div class="swimlane-row" style="display:contents;"><div class="swimlane-label" style="background:rgba(0,0,0,0.02);"><div class="role-name">Tech/Data Lead Assistant</div><div class="role-sub"> 15 hrs/wk</div></div><div class="swimlane-content" style="background:rgba(0,0,0,0.01);"><span class="task-chip blue">Technical systems</span><span class="task-chip blue">Data management</span><span class="task-chip blue">SONA admin</span><span class="task-chip blue">Platform maintenance</span><span class="task-chip blue">Infrastructure</span></div></div>
+      <div class="swimlane-row" style="display:contents;"><div class="swimlane-label"><div class="role-name">Support Assistant</div><div class="role-sub"> 5-10 hrs/wk</div></div><div class="swimlane-content"><span class="task-chip amber">Student email responses</span><span class="task-chip amber">Session monitoring</span><span class="task-chip amber">General lab support</span><span class="task-chip amber">Operational tasks</span></div></div>
+      <div class="swimlane-row" style="display:contents;"><div class="swimlane-label" style="background:rgba(0,0,0,0.02);"><div class="role-name">Research Assistants</div><div class="role-sub">35+ Student Pool</div></div><div class="swimlane-content" style="background:rgba(0,0,0,0.01);"><span class="task-chip plum">Session facilitation</span><span class="task-chip plum">Data collection</span><span class="task-chip plum">Faculty project support</span><span class="task-chip plum">Survey programming</span><span class="task-chip plum">Participant recruitment</span></div></div>
+    </div>
+    <div class="callout success" style="margin-top:32px;">
+      <span class="callout-icon">&#128273;</span>
+      <div class="callout-text">
+        <strong>Key Principle:</strong> All faculty and external communications route through the Lab Manager. Assistants handle student-facing operations independently and escalate non-routine issues via Teams.
+      </div>
+    </div>
+    <div class="flow-grid" style="margin-top:32px;">
+      <div class="flow-card">
+        <div class="flow-card-header"><div class="flow-icon gold">&#128200;</div><div><h3>Capacity Overview</h3><span class="tag strategic">Current state</span></div></div>
+        <div class="flow-card-body">
+          <div class="flow-steps">
+            <div class="flow-step"><div class="step-line"><div class="step-dot cardinal"></div><div class="step-connector"></div></div><div class="step-content"><p><strong class="emphasis">Lab Manager: 108% capacity</strong> — Over by ~3 hrs/week</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot teal"></div><div class="step-connector"></div></div><div class="step-content"><p>Admin Lead: 65% — 7 hrs/week available</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot blue"></div><div class="step-connector"></div></div><div class="step-content"><p>Tech Lead: 65% — 7 hrs/week available</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot amber"></div></div><div class="step-content"><p>Support: 25% — 7.5 hrs/week available</p></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-card-header"><div class="flow-icon plum">&#127919;</div><div><h3>Strategic vs. Operational</h3><span class="tag strategic">Design principle</span></div></div>
+        <div class="flow-card-body">
+          <div class="flow-steps">
+            <div class="flow-step"><div class="step-line"><div class="step-dot plum"></div><div class="step-connector"></div></div><div class="step-content"><p><strong>Strategic (Lab Manager):</strong> Faculty relations, budgeting, institutional rep, donor engagement, cross-school benchmarking</p></div></div>
+            <div class="flow-step"><div class="step-line"><div class="step-dot teal"></div></div><div class="step-content"><p><strong>Operational (Staff + RAs):</strong> Email monitoring, session coord, participant support, SONA management, daily logs</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESCALATION -->
+  <section class="section" id="escalation">
+    <div class="section-header">
+      <h2>Escalation &amp; Triage Matrix</h2>
+      <p>Clear escalation pathways ensure issues are resolved quickly and by the right person.</p>
+    </div>
+    <table class="matrix">
+      <thead><tr><th style="width:30%;">Situation</th><th style="width:35%;">Required Action</th><th style="width:15%;">Timeframe</th><th style="width:20%;">Priority</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Emergency / safety issue</strong></td><td>Immediate escalation to Lab Manager</td><td>Immediate</td><td><span class="priority-badge immediate">Immediate</span></td></tr>
+        <tr><td><strong>System outage</strong></td><td>Report to Lab Manager immediately</td><td>Immediate</td><td><span class="priority-badge immediate">Immediate</span></td></tr>
+        <tr><td><strong>Non-student communication</strong></td><td>Forward to Lab Manager — do not respond</td><td>Immediately</td><td><span class="priority-badge immediate">Immediate</span></td></tr>
+        <tr><td><strong>Time-sensitive study issue</strong></td><td>Address if within scope; escalate if uncertain</td><td>Same day</td><td><span class="priority-badge same-day">Same Day</span></td></tr>
+        <tr><td><strong>Student dispute</strong></td><td>Forward to Lab Manager via Teams</td><td>Same day</td><td><span class="priority-badge same-day">Same Day</span></td></tr>
+        <tr><td><strong>RA unresponsive</strong></td><td>Contact via Teams. No response 24hr &rarr; Lab Manager</td><td>24 hours</td><td><span class="priority-badge standard">Standard</span></td></tr>
+        <tr><td><strong>"Awaiting action" not cleared</strong></td><td>Contact RA via Teams; escalate if needed</td><td>24 hours</td><td><span class="priority-badge standard">Standard</span></td></tr>
+        <tr><td><strong>Study &gt;50% behind quota</strong></td><td>Flag to Lab Manager; increase promotions</td><td>Same day</td><td><span class="priority-badge same-day">Same Day</span></td></tr>
+        <tr><td><strong>Overdue Planner tasks</strong></td><td>Notify Lab Manager via Teams</td><td>End of shift</td><td><span class="priority-badge standard">Standard</span></td></tr>
+        <tr><td><strong>Weekly report items</strong></td><td>Submit timesheet &amp; report by Friday 5pm</td><td>Friday EOD</td><td><span class="priority-badge weekly">Weekly</span></td></tr>
+        <tr><td><strong>Coverage gap</strong> (no RA for scheduled session)</td><td>Notify Lab Manager immediately via Teams</td><td>Immediately if &lt;48hr</td><td><span class="priority-badge immediate">Immediate</span></td></tr>
+        <tr><td><strong>Auto-reply system not functioning</strong></td><td>Report to Lab Manager via Teams</td><td>Immediately</td><td><span class="priority-badge immediate">Immediate</span></td></tr>
+        <tr><td><strong>IRB compliance issue</strong></td><td>Contact Lab Manager immediately; follow emergency protocols</td><td>Immediately</td><td><span class="priority-badge immediate">Immediate</span></td></tr>
+        <tr><td><strong>Outstanding items at shift end</strong></td><td>Consult Lab Manager via Teams before concluding shift</td><td>Before shift end</td><td><span class="priority-badge same-day">Same Day</span></td></tr>
+      </tbody>
+    </table>
+    <div class="callout warning" style="margin-top:24px;">
+      <span class="callout-icon">&#128680;</span>
+      <div class="callout-text"><strong>Standing Guidance:</strong> When in doubt, escalate to the Lab Manager via Teams. It is preferable to flag a minor concern than to overlook a potentially significant issue.</div>
+    </div>
+  </section>
+
+  <!-- CHECKLISTS -->
+  <section class="section" id="checklists">
+    <div class="section-header">
+      <h2>Interactive Checklists</h2>
+      <p>Operational checklists from the Quick Start Guide v3.4. Click to expand each section and check off items as you complete them during your shift.</p>
+    </div>
+
+    <div class="callout info" style="margin-bottom:32px;">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-text"><strong>How to use:</strong> Click a section header to expand it. Check off items as you go. The counter updates automatically. Use the reset button to clear all checks for your next shift. Checkboxes are for reference only and do not persist between page loads.</div>
+    </div>
+
+    <!-- SHIFT START -->
+    <div class="checklist-section open" id="cl-start">
+      <div class="checklist-header" onclick="toggleChecklist('cl-start')">
+        <div class="checklist-header-left">
+          <div class="flow-icon cardinal" style="width:36px;height:36px;font-size:16px;">&#128640;</div>
+          <div>
+            <h3>Shift Start — First 15 Minutes</h3>
+            <span class="ch-tag start">Opening</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="checklist-counter" id="cl-start-count">0 / 8</span>
+          <span class="checklist-chevron">&#9660;</span>
+        </div>
+      </div>
+      <div class="checklist-body">
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-start')"><span class="cl-text">Coordinate shift transition with overlapping assistant(s) <span class="cl-note">Issues discussed: <span class="cl-fill">&nbsp;</span></span></span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-start')"><span class="cl-text">Access <strong>Teams</strong> — verify Lab channel and Planner board visible</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-start')"><span class="cl-text">Access <strong>SONA</strong>: MKT &#9744; MOR &#9744; MOR Field &#9744;</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-start')"><span class="cl-text">Access <strong>all 5 email accounts</strong>: behaviorallab &#9744; mkt.sona &#9744; mor.sona &#9744; morres &#9744; compensated.research &#9744;</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-start')"><span class="cl-text">Verify <strong>auto-reply is active</strong> on all student-facing accounts <span class="cl-note">Template location: Teams &gt; Files &gt; Templates &gt; Auto-Reply</span></span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-start')"><span class="cl-text">Access <strong>Slack</strong>: #buad304-research-participation &#9744; #buad307-research-participation &#9744; #buad497-research-participation &#9744;</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-start')"><span class="cl-text">Review calendar for scheduled sessions — Count: <span class="cl-fill">&nbsp;</span> (In-person: <span class="cl-fill">&nbsp;</span> Online: <span class="cl-fill">&nbsp;</span>)</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-start')"><span class="cl-text cl-critical">Report any system outages to Lab Manager immediately</span></div>
+        <button class="checklist-reset" onclick="resetChecklist('cl-start')">&#8634; Reset checklist</button>
+      </div>
+    </div>
+
+    <!-- COMMUNICATIONS -->
+    <div class="checklist-section" id="cl-comms">
+      <div class="checklist-header" onclick="toggleChecklist('cl-comms')">
+        <div class="checklist-header-left">
+          <div class="flow-icon teal" style="width:36px;height:36px;font-size:16px;">&#128231;</div>
+          <div>
+            <h3>Communications — Continuous Throughout Shift</h3>
+            <span class="ch-tag ongoing">Ongoing</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="checklist-counter" id="cl-comms-count">0 / 7</span>
+          <span class="checklist-chevron">&#9660;</span>
+        </div>
+      </div>
+      <div class="checklist-body">
+        <div class="cl-group-label">Email Monitoring</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-comms')"><span class="cl-text">Monitor all 5 email accounts continuously</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-comms')"><span class="cl-text cl-critical">Identify non-student emails (faculty, researchers, staff, external) — forward to Lab Manager immediately (do not respond)</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-comms')"><span class="cl-text">Respond to student emails (prioritize: urgent first, then oldest) <span class="cl-note">Emails responded to: <span class="cl-fill">&nbsp;</span> | Non-student forwarded: <span class="cl-fill">&nbsp;</span></span></span></div>
+        <div class="cl-group-label">Other Channels</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-comms')"><span class="cl-text">Monitor all 3 Slack channels (#buad304, #buad307, #buad497)</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-comms')"><span class="cl-text">Monitor Teams Lab channel</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-comms')"><span class="cl-text">Address phone calls / voicemails <span class="cl-note">Slack messages: <span class="cl-fill">&nbsp;</span> | Phone calls: <span class="cl-fill">&nbsp;</span></span></span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-comms')"><span class="cl-text">Respond within SLA: 24hr weekday / 48hr weekend receipt <span class="cl-note">Emergency/safety → immediate escalation to Lab Manager</span></span></div>
+        <button class="checklist-reset" onclick="resetChecklist('cl-comms')">&#8634; Reset checklist</button>
+      </div>
+    </div>
+
+    <!-- SONA MONITORING -->
+    <div class="checklist-section" id="cl-sona">
+      <div class="checklist-header" onclick="toggleChecklist('cl-sona')">
+        <div class="checklist-header-left">
+          <div class="flow-icon plum" style="width:36px;height:36px;font-size:16px;">&#128300;</div>
+          <div>
+            <h3>SONA &amp; Research Study Monitoring</h3>
+            <span class="ch-tag ongoing">Throughout Shift</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="checklist-counter" id="cl-sona-count">0 / 14</span>
+          <span class="checklist-chevron">&#9660;</span>
+        </div>
+      </div>
+      <div class="checklist-body">
+        <div class="cl-group-label">Active Studies</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-sona')"><span class="cl-text"><strong>Log into all 3 SONA systems</strong> — MKT &#9744; MOR &#9744; MOR Field &#9744;</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-sona')"><span class="cl-text">Count active studies in each pool — MKT: <span class="cl-fill">&nbsp;</span> MOR: <span class="cl-fill">&nbsp;</span> MOR Field: <span class="cl-fill">&nbsp;</span></span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-sona')"><span class="cl-text">Check each study has participants currently signed up</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-sona')"><span class="cl-text">Verify no error messages or system alerts</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-sona')"><span class="cl-text cl-critical">IRB Compliance: Verify IRB# is populated in all active studies</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-sona')"><span class="cl-text">Compare current participants vs. target quota for each active study</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-sona')"><span class="cl-text">Identify urgent: Studies &gt;50% behind quota: <span class="cl-fill">&nbsp;</span></span></div>
+        <div class="cl-group-label">Completed Studies</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-sona')"><span class="cl-text">List studies completed today: <span class="cl-fill">&nbsp;</span></span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-sona')"><span class="cl-text">Verify all participants received credit</span></div>
+        <div class="cl-group-label">MKT &amp; MOR In-Person Studies</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-sona')"><span class="cl-text">Check today's sessions — Total sign-ups: <span class="cl-fill">&nbsp;</span> / <span class="cl-fill">&nbsp;</span> needed</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-sona')"><span class="cl-text">Check tomorrow's sessions — Total sign-ups: <span class="cl-fill">&nbsp;</span> / <span class="cl-fill">&nbsp;</span> needed</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-sona')"><span class="cl-text">If sessions &lt;50% full, send announcement email (use approved template)</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-sona')"><span class="cl-text">Post announcements to relevant Slack course channels (#buad304, #buad307, #buad497) <span class="cl-note">Daily announcements sent: <span class="cl-fill">&nbsp;</span></span></span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-sona')"><span class="cl-text">Review "awaiting action" participants — if not cleared in 24hr: contact RA via Teams <span class="cl-note">Count: <span class="cl-fill">&nbsp;</span></span></span></div>
+        <button class="checklist-reset" onclick="resetChecklist('cl-sona')">&#8634; Reset checklist</button>
+      </div>
+    </div>
+
+    <!-- MKT ONLINE / MOR ONLINE -->
+    <div class="checklist-section" id="cl-online">
+      <div class="checklist-header" onclick="toggleChecklist('cl-online')">
+        <div class="checklist-header-left">
+          <div class="flow-icon blue" style="width:36px;height:36px;font-size:16px;">&#128187;</div>
+          <div>
+            <h3>Online Study Management (MKT &amp; MOR)</h3>
+            <span class="ch-tag ongoing">Throughout Shift</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="checklist-counter" id="cl-online-count">0 / 7</span>
+          <span class="checklist-chevron">&#9660;</span>
+        </div>
+      </div>
+      <div class="checklist-body">
+        <div class="cl-group-label">MKT Online — "Awaiting Action"</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-online')"><span class="cl-text">Review "awaiting action" sign-ups — Count: <span class="cl-fill">&nbsp;</span></span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-online')"><span class="cl-text">Email participants: complete by 11pm today or will cancel tomorrow morning (use approved template)</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-online')"><span class="cl-text">Next morning: cancel sign-ups not completed by 11pm — Cancelled: <span class="cl-fill">&nbsp;</span></span></div>
+        <div class="cl-group-label">MOR Online — 3-Day Invite Wave</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-online')"><span class="cl-text">Identify active 3-day waves — Count: <span class="cl-fill">&nbsp;</span></span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-online')"><span class="cl-text">Day 2 reminders sent: <span class="cl-fill">&nbsp;</span> studies</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-online')"><span class="cl-text">Day 3 reminders sent: <span class="cl-fill">&nbsp;</span> studies</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-online')"><span class="cl-text cl-critical">Once 3-day wave complete: notify Lab Manager via Teams whether study is done or needs additional wave</span></div>
+        <button class="checklist-reset" onclick="resetChecklist('cl-online')">&#8634; Reset checklist</button>
+      </div>
+    </div>
+
+    <!-- DAILY ADMIN TASKS -->
+    <div class="checklist-section" id="cl-admin">
+      <div class="checklist-header" onclick="toggleChecklist('cl-admin')">
+        <div class="checklist-header-left">
+          <div class="flow-icon blue" style="width:36px;height:36px;font-size:16px;">&#128221;</div>
+          <div>
+            <h3>Daily Administrative Tasks</h3>
+            <span class="ch-tag admin">Daily</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="checklist-counter" id="cl-admin-count">0 / 9</span>
+          <span class="checklist-chevron">&#9660;</span>
+        </div>
+      </div>
+      <div class="checklist-body">
+        <div class="cl-group-label">Daily Log Book Entry</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-admin')"><span class="cl-text">Enter running studies count</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-admin')"><span class="cl-text">Enter finished studies list</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-admin')"><span class="cl-text">Enter upcoming studies</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-admin')"><span class="cl-text">Note quota status &amp; "awaiting action" items</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-admin')"><span class="cl-text cl-critical">Inform Lab Manager entry completed via Teams</span></div>
+        <div class="cl-group-label">Planner App Tasks</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-admin')"><span class="cl-text">Review new tasks assigned to you — Count: <span class="cl-fill">&nbsp;</span></span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-admin')"><span class="cl-text">Update status on completed tasks</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-admin')"><span class="cl-text">Clear pending items in your queue</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-admin')"><span class="cl-text">Notify Lab Manager via Teams of overdue items requiring attention</span></div>
+        <button class="checklist-reset" onclick="resetChecklist('cl-admin')">&#8634; Reset checklist</button>
+      </div>
+    </div>
+
+    <!-- SHIFT END -->
+    <div class="checklist-section" id="cl-end">
+      <div class="checklist-header" onclick="toggleChecklist('cl-end')">
+        <div class="checklist-header-left">
+          <div class="flow-icon amber" style="width:36px;height:36px;font-size:16px;">&#127937;</div>
+          <div>
+            <h3>Shift End — Last 10 Minutes</h3>
+            <span class="ch-tag end">Closing</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="checklist-counter" id="cl-end-count">0 / 6</span>
+          <span class="checklist-chevron">&#9660;</span>
+        </div>
+      </div>
+      <div class="checklist-body">
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-end')"><span class="cl-text">All email accounts cleared (no pending student emails)</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-end')"><span class="cl-text">All Slack channels cleared (no pending messages)</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-end')"><span class="cl-text">All phone/voicemail addressed</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-end')"><span class="cl-text">Document current project status and updates in log book for team reference</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-end')"><span class="cl-text">Provide handoff notes for next assistant (via Teams or log book)</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-end')"><span class="cl-text cl-critical">Outstanding Items Count: <span class="cl-fill">&nbsp;</span> (Goal: 0 items. Consult Lab Manager before concluding if items remain)</span></div>
+        <button class="checklist-reset" onclick="resetChecklist('cl-end')">&#8634; Reset checklist</button>
+      </div>
+    </div>
+
+    <!-- MONDAY WEEKLY -->
+    <div class="checklist-section" id="cl-mon">
+      <div class="checklist-header" onclick="toggleChecklist('cl-mon')">
+        <div class="checklist-header-left">
+          <div class="flow-icon plum" style="width:36px;height:36px;font-size:16px;">&#128197;</div>
+          <div>
+            <h3>Monday — Start of Week</h3>
+            <span class="ch-tag mon">Weekly</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="checklist-counter" id="cl-mon-count">0 / 12</span>
+          <span class="checklist-chevron">&#9660;</span>
+        </div>
+      </div>
+      <div class="checklist-body">
+        <div class="cl-group-label">Equipment &amp; Facilities Check</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-mon')"><span class="cl-text">Check lab computers are working (VPD LL102, LL110, LL112)</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-mon')"><span class="cl-text">Check printer is working and stocked with paper</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-mon')"><span class="cl-text">Verify iPads and laptops are charging</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-mon')"><span class="cl-text">Physical room checks: cleanliness, setup verification for week's sessions</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-mon')"><span class="cl-text">Report equipment issues to Lab Manager via Teams</span></div>
+        <div class="cl-group-label">Communications &amp; Outreach</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-mon')"><span class="cl-text">Review and respond to LinkedIn messages/posts (MBRL institutional account)</span></div>
+        <div class="cl-group-label">Upcoming Studies (Next 7 Days)</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-mon')"><span class="cl-text">Check timeslots posted for this week in SONA (MKT, MOR, MOR Field)</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-mon')"><span class="cl-text">Verify timeslot dates/times are correct (no scheduling errors)</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-mon')"><span class="cl-text">Note studies starting this week: <span class="cl-fill">&nbsp;</span></span></div>
+        <div class="cl-group-label">RA Schedule Review</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-mon')"><span class="cl-text">Verify adequate RA coverage for all studies this week</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-mon')"><span class="cl-text">Confirm RAs have accepted calendar invites on behavioral lab calendar</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-mon')"><span class="cl-text">Cross-check SONA study postings against RA schedule spreadsheet (Teams &gt; Files &gt; Schedules) <span class="cl-note">Coverage gaps identified: <span class="cl-fill">&nbsp;</span> — flag to Lab Manager</span></span></div>
+        <button class="checklist-reset" onclick="resetChecklist('cl-mon')">&#8634; Reset checklist</button>
+      </div>
+    </div>
+
+    <!-- FRIDAY WEEKLY -->
+    <div class="checklist-section" id="cl-fri">
+      <div class="checklist-header" onclick="toggleChecklist('cl-fri')">
+        <div class="checklist-header-left">
+          <div class="flow-icon blue" style="width:36px;height:36px;font-size:16px;">&#128203;</div>
+          <div>
+            <h3>Friday — End of Week</h3>
+            <span class="ch-tag fri">Weekly</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="checklist-counter" id="cl-fri-count">0 / 10</span>
+          <span class="checklist-chevron">&#9660;</span>
+        </div>
+      </div>
+      <div class="checklist-body">
+        <div class="cl-group-label">Student Pool Hours</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-fri')"><span class="cl-text">Log all student pool hours in Excel timesheet (Teams &gt; Files &gt; Timesheets)</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-fri')"><span class="cl-text">Submit completed timesheet to Lab Manager for Business Office processing</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-fri')"><span class="cl-text">Update Student Assistant Pool site (add new students, archive departing students)</span></div>
+        <div class="cl-group-label">Email Review</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-fri')"><span class="cl-text">Final sweep of all 5 email accounts — ensure no unanswered messages from the week</span></div>
+        <div class="cl-group-label">Weekly Study Health Report</div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-fri')"><span class="cl-text">Comprehensive study quota summary (MKT, MOR, MOR Field) — actual vs. target participants</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-fri')"><span class="cl-text">Credit level update for each subject pool — available credits remaining</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-fri')"><span class="cl-text">No-show pattern analysis — identify repeat offenders or problematic sessions</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-fri')"><span class="cl-text">General enrollment health — sign-up trends, participation rates</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-fri')"><span class="cl-text">Send promotional emails for upcoming sessions with low enrollment (next 7 days)</span></div>
+        <div class="cl-item"><input type="checkbox" onchange="updateCounter('cl-fri')"><span class="cl-text cl-critical">Submit complete report to Lab Manager via Teams by 5pm Friday</span></div>
+        <button class="checklist-reset" onclick="resetChecklist('cl-fri')">&#8634; Reset checklist</button>
+      </div>
+    </div>
+
+    <button class="checklist-reset" onclick="resetAllChecklists()" style="margin-top:8px; padding:10px 20px; font-size:13px;">&#8634; Reset ALL checklists</button>
+  </section>
+
+  <!-- QUICK REFERENCE -->
+  <section class="section" id="quickref">
+    <div class="section-header">
+      <h2>Quick Reference</h2>
+      <p>Consolidated reference for all accounts, systems, rooms, and key contacts at a glance.</p>
+    </div>
+
+    <div class="qr-grid">
+      <div class="qr-card">
+        <h4>&#128231; Email Accounts (5)</h4>
+        <div class="qr-row"><span class="qr-label">General Inquiries</span><span class="qr-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="6b090e030a1d0204190a07070a092b060a1918030a0707451e1808450e0f1e">[email&#160;protected]</a></span></div>
+        <div class="qr-row"><span class="qr-label">MKT Pool</span><span class="qr-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="214c4a550f524e4f40614c40535249404d4d0f5452420f444554">[email&#160;protected]</a></span></div>
+        <div class="qr-row"><span class="qr-label">MOR Pool</span><span class="qr-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c5a8aab7ebb6aaaba485a8a4b7b6ada4a9a9ebb0b6a6eba0a1b0">[email&#160;protected]</a></span></div>
+        <div class="qr-row"><span class="qr-label">MOR Research</span><span class="qr-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="375a5845455244775a5645445f565b5b1942445419525342">[email&#160;protected]</a></span></div>
+        <div class="qr-row"><span class="qr-label">Paid Studies</span><span class="qr-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="1e7d71736e7b706d7f6a7b7a306c7b6d7b7f6c7d765e737f6c6d767f7272306b6d7d307b7a6b">[email&#160;protected]</a></span></div>
+      </div>
+
+      <div class="qr-card">
+        <h4>&#128172; Slack Channels (3)</h4>
+        <div class="qr-row"><span class="qr-label">BUAD 304</span><span class="qr-value">#buad304-research-participation</span></div>
+        <div class="qr-row"><span class="qr-label">BUAD 307</span><span class="qr-value">#buad307-research-participation</span></div>
+        <div class="qr-row"><span class="qr-label">BUAD 497</span><span class="qr-value">#buad497-research-participation</span></div>
+      </div>
+
+      <div class="qr-card">
+        <h4>&#128300; SONA Systems (3)</h4>
+        <div class="qr-row"><span class="qr-label">Marketing</span><span class="qr-value">marshall-mkt.sona-systems.com</span></div>
+        <div class="qr-row"><span class="qr-label">MOR</span><span class="qr-value">marshall-mor.sona-systems.com</span></div>
+        <div class="qr-row"><span class="qr-label">MOR Field</span><span class="qr-value">marshall-mor-field</span></div>
+      </div>
+
+      <div class="qr-card">
+        <h4>&#127970; Lab Rooms</h4>
+        <div class="qr-row"><span class="qr-label">Main Lab</span><span class="qr-value">VPD LL102</span></div>
+        <div class="qr-row"><span class="qr-label">Session Room</span><span class="qr-value">VPD LL110</span></div>
+        <div class="qr-row"><span class="qr-label">Session Room</span><span class="qr-value">VPD LL112</span></div>
+      </div>
+
+      <div class="qr-card">
+        <h4>&#128101; Team Roles</h4>
+        <div class="qr-row"><span class="qr-label">Lab Manager</span><span class="qr-value">40 hrs/wk</span></div>
+        <div class="qr-row"><span class="qr-label">Admin Lead Assistant</span><span class="qr-value">20 hrs/wk</span></div>
+        <div class="qr-row"><span class="qr-label">Tech/Data Lead Assistant</span><span class="qr-value">15 hrs/wk</span></div>
+        <div class="qr-row"><span class="qr-label">Support Assistant</span><span class="qr-value">5–10 hrs/wk</span></div>
+      </div>
+
+      <div class="qr-card">
+        <h4>&#128197; Key File Locations (Teams)</h4>
+        <div class="qr-row"><span class="qr-label">Auto-Reply Templates</span><span class="qr-value">Files &gt; Templates &gt; Auto-Reply</span></div>
+        <div class="qr-row"><span class="qr-label">RA Schedules</span><span class="qr-value">Files &gt; Schedules</span></div>
+        <div class="qr-row"><span class="qr-label">Timesheets</span><span class="qr-value">Files &gt; Timesheets</span></div>
+        <div class="qr-row"><span class="qr-label">Email Templates</span><span class="qr-value">Files &gt; Templates</span></div>
+      </div>
+
+      <div class="qr-card">
+        <h4>&#9201; Response Time SLAs</h4>
+        <div class="qr-row"><span class="qr-label">Emergency / Safety</span><span class="qr-value" style="color:var(--cardinal);">IMMEDIATE</span></div>
+        <div class="qr-row"><span class="qr-label">Non-Student Comms</span><span class="qr-value" style="color:var(--cardinal);">FORWARD NOW</span></div>
+        <div class="qr-row"><span class="qr-label">Time-Sensitive Study</span><span class="qr-value" style="color:var(--accent-amber);">Same Day</span></div>
+        <div class="qr-row"><span class="qr-label">Student (Weekday)</span><span class="qr-value">24 Hours</span></div>
+        <div class="qr-row"><span class="qr-label">Student (Weekend)</span><span class="qr-value">48 Hours</span></div>
+      </div>
+
+      <div class="qr-card">
+        <h4>&#128736; SONA Timeslot Ownership</h4>
+        <div class="qr-row"><span class="qr-label">MKT Timeslots</span><span class="qr-value">Lab Manager posts</span></div>
+        <div class="qr-row"><span class="qr-label">MOR Timeslots</span><span class="qr-value">Admin Lead posts</span></div>
+        <div class="qr-row"><span class="qr-label">Compensated Pool</span><span class="qr-value">Lab Manager only</span></div>
+        <div class="qr-row"><span class="qr-label">Third-Party Pool</span><span class="qr-value">Lab Manager only</span></div>
+        <div class="qr-row"><span class="qr-label">Announcements</span><span class="qr-value">Lab assistants</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLATFORMS -->
+  <section class="section" id="platforms">
+    <div class="section-header">
+      <h2>Platforms &amp; Technology Ecosystem</h2>
+      <p>The lab operates across an integrated ecosystem of research, communication, and administrative platforms.</p>
+    </div>
+    <div class="platform-grid">
+      <div class="platform-pill"><div class="p-icon" style="background:rgba(153,0,0,0.06); color:var(--cardinal);">&#128300;</div><div><div class="p-name">SONA Systems (x3)</div><div class="p-use">Subject pool management</div></div></div>
+      <div class="platform-pill"><div class="p-icon" style="background:rgba(26,75,122,0.06); color:var(--accent-blue);">&#129482;</div><div><div class="p-name">Microsoft Teams</div><div class="p-use">Internal comms &amp; files</div></div></div>
+      <div class="platform-pill"><div class="p-icon" style="background:rgba(26,107,90,0.06); color:var(--accent-teal);">&#128172;</div><div><div class="p-name">Slack</div><div class="p-use">Participant &amp; course coord</div></div></div>
+      <div class="platform-pill"><div class="p-icon" style="background:rgba(26,75,122,0.06); color:var(--accent-blue);">&#128231;</div><div><div class="p-name">Outlook (x5 accounts)</div><div class="p-use">Email management</div></div></div>
+      <div class="platform-pill"><div class="p-icon" style="background:rgba(168,93,0,0.06); color:var(--accent-amber);">&#128194;</div><div><div class="p-name">SharePoint</div><div class="p-use">Knowledge base &amp; published reference</div></div></div>
+      <div class="platform-pill"><div class="p-icon" style="background:rgba(90,26,90,0.06); color:var(--accent-plum);">&#128202;</div><div><div class="p-name">Microsoft Planner</div><div class="p-use">Task management</div></div></div>
+      <div class="platform-pill"><div class="p-icon" style="background:rgba(153,0,0,0.06); color:var(--cardinal);">&#128176;</div><div><div class="p-name">Workday</div><div class="p-use">HR, finance &amp; payroll</div></div></div>
+      <div class="platform-pill"><div class="p-icon" style="background:rgba(26,107,90,0.06); color:var(--accent-teal);">&#127873;</div><div><div class="p-name">Tremendous</div><div class="p-use">Participant compensation</div></div></div>
+      <div class="platform-pill"><div class="p-icon" style="background:rgba(168,93,0,0.06); color:var(--accent-amber);">&#128230;</div><div><div class="p-name">Amazon Business</div><div class="p-use">Gift card distribution</div></div></div>
+      <div class="platform-pill"><div class="p-icon" style="background:rgba(26,75,122,0.06); color:var(--accent-blue);">&#128221;</div><div><div class="p-name">Qualtrics</div><div class="p-use">Survey programming</div></div></div>
+      <div class="platform-pill"><div class="p-icon" style="background:rgba(90,26,90,0.06); color:var(--accent-plum);">&#127973;</div><div><div class="p-name">REDCap</div><div class="p-use">Research databases</div></div></div>
+      <div class="platform-pill"><div class="p-icon" style="background:rgba(153,0,0,0.06); color:var(--cardinal);">&#128197;</div><div><div class="p-name">Outlook Calendar</div><div class="p-use">Session &amp; RA scheduling</div></div></div>
+      <div class="platform-pill"><div class="p-icon" style="background:rgba(26,107,90,0.06); color:var(--accent-teal);">&#128065;</div><div><div class="p-name">TOBII Eye Tracking</div><div class="p-use">Specialized equipment</div></div></div>
+      <div class="platform-pill"><div class="p-icon" style="background:rgba(168,93,0,0.06); color:var(--accent-amber);">&#128147;</div><div><div class="p-name">BIOPAC</div><div class="p-use">Psychophysiology</div></div></div>
+    </div>
+    <div class="callout success" style="margin-top:24px;">
+      <span class="callout-icon">&#128640;</span>
+      <div class="callout-text"><strong>Coming Soon — CORAL Platform:</strong> Integrating Qualtrics, Workday, Student Assistant Pool, Office 365, and SONA to automate RA scheduling and eliminate 15-20 hours/week of manual Excel processes.</div>
+    </div>
+    <div class="wide-flow" style="margin-top:32px;">
+      <h3>How Platforms Connect</h3>
+      <div class="h-flow">
+        <div class="h-flow-node"><div class="h-node-icon cardinal">&#128300;</div><div class="h-node-label">SONA</div><div class="h-node-sub">Studies, sign-ups, credits</div></div>
+        <div class="h-flow-node"><div class="h-node-icon blue">&#128231;</div><div class="h-node-label">Outlook</div><div class="h-node-sub">Emails, RA calendar</div></div>
+        <div class="h-flow-node"><div class="h-node-icon teal">&#128172;</div><div class="h-node-label">Slack + Teams</div><div class="h-node-sub">Announcements, coord</div></div>
+        <div class="h-flow-node"><div class="h-node-icon amber">&#128194;</div><div class="h-node-label">SharePoint</div><div class="h-node-sub">Procedures, policies, reference</div></div>
+        <div class="h-flow-node"><div class="h-node-icon plum">&#128176;</div><div class="h-node-label">Workday</div><div class="h-node-sub">Payroll, budgets, HR</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <strong>Marshall Behavioral Research Lab</strong> &middot; USC Marshall School of Business &middot; Office of the Associate Vice Dean for Research<br>
+  Operations &amp; Workflow Reference &middot; Internal Use
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // ── Navigation with dropdowns ──
+  const navItems = document.querySelectorAll('.nav-item');
+  const sections = document.querySelectorAll('.section');
+
+  // Map of which tab belongs to which parent nav-item
+  const tabParentMap = {
+    'home': 0,
+    'comms': 1, 'study': 1, 'daily': 1, 'docs': 1,
+    'team': 2, 'escalation': 2,
+    'checklists': 3, 'quickref': 3, 'platforms': 3
+  };
+
+  function closeAllDropdowns() {
+    navItems.forEach(item => item.classList.remove('sub-open'));
+  }
+
+  function switchTab(tabId) {
+    // Clear all active states
+    sections.forEach(s => s.classList.remove('active'));
+    navItems.forEach(item => {
+      item.classList.remove('active');
+      item.querySelectorAll('.nav-sub-item').forEach(si => si.classList.remove('sub-active'));
+    });
+
+    // Activate the section
+    const target = document.getElementById(tabId);
+    if (target) target.classList.add('active');
+
+    // Activate the parent nav-item
+    const parentIdx = tabParentMap[tabId];
+    if (parentIdx !== undefined && navItems[parentIdx]) {
+      navItems[parentIdx].classList.add('active');
+    }
+
+    // Activate the sub-item if applicable
+    const subItem = document.querySelector('.nav-sub-item[data-tab="' + tabId + '"]');
+    if (subItem) subItem.classList.add('sub-active');
+
+    // Close dropdowns and scroll
+    closeAllDropdowns();
+    window.scrollTo({ top: document.querySelector('.nav-bar').offsetTop - 40, behavior: 'smooth' });
+  }
+
+  // Handle nav-item clicks (Home = direct tab, others = toggle dropdown)
+  navItems.forEach(item => {
+    const btn = item.querySelector('.nav-btn');
+    if (!btn) return;
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+
+      // Direct tab (no submenu, like Home)
+      if (!item.classList.contains('has-sub')) {
+        const tabId = item.getAttribute('data-tab');
+        if (tabId) switchTab(tabId);
+        return;
+      }
+
+      // Toggle dropdown
+      const isOpen = item.classList.contains('sub-open');
+      closeAllDropdowns();
+      if (!isOpen) item.classList.add('sub-open');
+    });
+  });
+
+  // Handle sub-item clicks
+  document.querySelectorAll('.nav-sub-item').forEach(subItem => {
+    subItem.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const tabId = subItem.getAttribute('data-tab');
+      if (tabId) switchTab(tabId);
+    });
+  });
+
+  // Close dropdowns when clicking outside
+  document.addEventListener('click', () => closeAllDropdowns());
+
+  // Close dropdowns on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAllDropdowns();
+  });
+
+  // ── Checklist functions ──
+  function toggleChecklist(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  function updateCounter(id) {
+    const section = document.getElementById(id);
+    const boxes = section.querySelectorAll('.cl-item input[type="checkbox"]');
+    const checked = section.querySelectorAll('.cl-item input[type="checkbox"]:checked').length;
+    const total = boxes.length;
+    const counter = section.querySelector('.cl-counter');
+    if (counter) counter.textContent = checked + ' / ' + total;
+  }
+
+  function resetChecklist(id) {
+    const section = document.getElementById(id);
+    section.querySelectorAll('.cl-item input[type="checkbox"]').forEach(cb => cb.checked = false);
+    updateCounter(id);
+  }
+
+  function resetAllChecklists() {
+    document.querySelectorAll('.checklist-section').forEach(s => {
+      s.querySelectorAll('.cl-item input[type="checkbox"]').forEach(cb => cb.checked = false);
+      const id = s.id;
+      if (id) updateCounter(id);
+    });
+  }
+
+  // Wire up checkboxes
+  document.querySelectorAll('.checklist-section').forEach(section => {
+    section.querySelectorAll('.cl-item input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => updateCounter(section.id));
+    });
+  });
+</script>
+</body>
+</html>
